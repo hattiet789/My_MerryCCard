@@ -73,7 +73,7 @@ h1{font-size:clamp(32px,10vw,50px)}footer .right{gap:14px}footer{bottom:13px;lef
 <div class="row"><button class="text-button" id="timerStart">开始</button><button class="text-button" id="timerReset">重置</button><button class="text-button" id="timerClose">收起</button></div>
 <p class="note">计时独立于雪景暂停；切换标签页后按实际时间校准。开始时两束星光盘旋上升；到时收起光晕并响铃。设备休眠或关闭网页时无法保证即时响铃；番茄钟每段结束后手动开始下一段。</p></section>
 <section id="panel" hidden aria-label="场景调节">
-<h2>这一夜，随你喜欢</h2><p class="sub">双色偏移为 0° 时使用原作配色。在雪林开始计时会点亮圣诞树。</p>
+<h2>❤ 装饰圣诞夜 ❤</h2><p class="sub"></p>
 <div class="slider-row"><label for="skiSpeed">小精灵滑雪速度 <output id="skiSpeedOut">1.0×</output></label><input id="skiSpeed" type="range" min="0" max="4" step="0.1" value="1"></div>
 <div class="slider-row"><label for="glow">计时星光强度 <output id="glowOut">1.00</output></label><input id="glow" type="range" min="0" max="2.5" step=".05" value="1"></div>
 <div class="slider-row"><label for="aurora">极光浓度 <output id="auroraOut">1.00</output></label><input id="aurora" type="range" min="0" max="1.8" step=".05" value="1"></div>
@@ -83,7 +83,7 @@ h1{font-size:clamp(32px,10vw,50px)}footer .right{gap:14px}footer{bottom:13px;lef
 <div class="slider-row"><label for="accentHue">灯球 · 蝴蝶结 · 星光色相 <output id="accentHueOut">44°</output></label><input id="accentHue" type="range" min="0" max="360" step="1" value="44"></div>
 <div class="slider-row"><label for="auroraHue">极光双色偏移 <output id="auroraHueOut">0°</output></label><input id="auroraHue" type="range" min="-180" max="180" step="1" value="0"></div>
 <div class="row"><button class="text-button" id="pause">暂停时光</button><button class="text-button" id="reset">重新落雪</button></div>
-<p class="note">积雪采用时间压缩，约一分钟渐渐铺白。雪花按重力、空气阻力与微风运动；积雪由落地事件累积，最高到树高的一半；树枝与蝴蝶结也会接雪。</p>
+<p class="note">双色偏移为 0° 时使用原作配色。在雪林开始计时会点亮圣诞树。积雪采用时间压缩，约一分钟渐渐铺白。雪花按重力、空气阻力与微风运动；积雪由落地事件累积，最高到树高的一半；树枝与蝴蝶结也会接雪。</p>
 <details><summary>作品与致谢</summary>
 <p>第三幕的动画节奏和构图参考 <a href="https://github.com/Star-coder-77/Christmas-Tree" target="_blank" rel="noopener">Star-coder-77 / Christmas-Tree</a>，以独立粒子程序和实时湖面倒影重新实现。</p>
 <p>雪林参考 <a href="https://www.shadertoy.com/view/7fffWn" target="_blank" rel="noopener">Midvinternatt</a> · dathor，与 Mr.Laine / Nullpunkt 42，参考 <a href="https://nmbr73.github.io/Shaderfuse/Scene/MidvinternattXmasshaderjam/" target="_blank" rel="noopener">JiPi 的 Shaderfuse 移植版</a>。改写了滑雪路径、树冠和月光，使用实时网格与动态积雪。</p>
@@ -1256,12 +1256,12 @@ document.documentElement.dataset.renderer='canvas2d';resize();requestAnimationFr
 // One owner for background playback and alarm interruption/resumption.
 (()=>{'use strict';
 const $=id=>document.getElementById(id),cache=new Map();let ctx=null,gain=null,source=null,native=null,serial=0,active=false,snapshot=null;
-const bg=new Audio();bg.loop=true;bg.preload='none';let musicState=0,musicSerial=0; // 0 stopped, 1 bg.mp3, 2 bg1.mp3
-const tracks=['','bg.mp3','bg1.mp3'];
+const bg=new Audio();bg.loop=true;bg.preload='none';let musicState=0,musicSerial=0; // 0 stopped, 1 bg.MP3, 2 bg1.mp3
+const tracks=['','bg.MP3','bg1.mp3'];
 const note=document.createElement('div');note.setAttribute('role','status');note.style.cssText='position:absolute;top:78px;left:24px;max-width:300px;color:#efd8a5;font-size:12px;pointer-events:none';document.body.appendChild(note);
 const status=text=>$('audioStatus').textContent=text;
 const level=()=>Math.max(1,Math.min(10,Number($('ringVolume').value)||5))/5;
-function reflect(){const on=musicState>0;$('music').setAttribute('aria-pressed',String(on));$('music').setAttribute('aria-label',musicState===0?'播放 bg.mp3':musicState===1?'切换到 bg1.mp3':'停止背景音乐');$('music').title=musicState===0?'八音盒：停止':tracks[musicState]+(active?'（提示音期间暂停）':'');$('ringPreview').textContent=active?'停止提示音':'试听提示音';$('ringPreview').setAttribute('aria-pressed',String(active));}
+function reflect(){const on=musicState>0;$('music').setAttribute('aria-pressed',String(on));$('music').setAttribute('aria-label',musicState===0?'播放 '+tracks[1]:musicState===1?'切换到 bg1.mp3':'停止背景音乐');$('music').title=musicState===0?'八音盒：停止':tracks[musicState]+(active?'（提示音期间暂停）':'');$('ringPreview').textContent=active?'停止提示音':'试听提示音';$('ringPreview').setAttribute('aria-pressed',String(active));}
 async function resumeBackground(saved){if(!saved||saved.state!==musicState||musicState===0)return;let token=++musicSerial;try{bg.currentTime=saved.time;await bg.play();if(token!==musicSerial)return;note.textContent='';}catch{if(token===musicSerial)note.textContent='背景音乐未能恢复，请点击八音盒按钮。';}}
 function finish(restore=true){serial++;let saved=snapshot;active=false;snapshot=null;if(source){source.onended=null;try{source.stop();}catch{}source.disconnect();source=null;}if(native){native.onended=null;native.pause();native=null;}reflect();if(restore)resumeBackground(saved);}
 function unlock(){if(!ctx){ctx=new(window.AudioContext||window.webkitAudioContext)();gain=ctx.createGain();gain.gain.value=level();gain.connect(ctx.destination);}return ctx.resume();}
@@ -1279,8 +1279,43 @@ window.cardAudio={prepare,playAlarm,stopAlarm:()=>finish(true)};
 $('ringPreview').onclick=()=>{if(active){status('提示音已停止。');finish(true);}else playAlarm();};
 $('ringChoice').onchange=()=>{if(active)finish(true);status('');prepare();};
 $('ringVolume').oninput=()=>{const v=Number($('ringVolume').value);$('ringVolumeOut').value=v+' 档 · '+(v===5?'原始音量':Math.round(level()*100)+'% 增益');if(gain)gain.gain.value=level();if(native)native.volume=Math.min(1,level());};
-$('music').onclick=async()=>{finish(false);bg.pause();const token=++musicSerial;musicState=(musicState+1)%3;reflect();if(!musicState){bg.removeAttribute('src');bg.load();note.textContent='';return;}bg.src='./'+tracks[musicState];note.textContent='正在加载 '+tracks[musicState]+'…';try{await bg.play();if(token!==musicSerial)return;note.textContent='';}catch{if(token!==musicSerial)return;note.textContent='无法播放 '+tracks[musicState]+'，请检查文件。';}reflect();};
-reflect();
+// 首次加载尝试有声播放。浏览器拒绝后，等一次真实交互再试。
+function disarm(){
+ document.removeEventListener('click',retryMusic,true);
+ document.removeEventListener('keydown',retryMusic,true);
+}
+function retryMusic(e){
+ if(active||musicState||e.repeat||e.ctrlKey||e.metaKey||e.altKey||
+    e.target?.closest?.('#music,#ringPreview'))return;
+ return setMusic(1,true);
+}
+async function setMusic(next,automatic=false){
+ disarm();finish(false);bg.pause();
+ const token=++musicSerial;
+ musicState=next;reflect();
+ if(!next){bg.removeAttribute('src');bg.load();note.textContent='';return;}
+ const files=next===1?['bg.MP3','bg.mp3']:[tracks[next]];
+ for(const file of files){
+  bg.src='./'+file;
+  if(!automatic)note.textContent='正在加载 '+file+'…';
+  try{
+   await bg.play();
+   if(token===musicSerial){tracks[next]=file;note.textContent='';reflect();}
+   return;
+  }catch(error){
+   if(token!==musicSerial)return;
+   if(error.name==='NotAllowedError'){
+    musicState=0;reflect();note.textContent='';
+    document.addEventListener('click',retryMusic,true);
+    document.addEventListener('keydown',retryMusic,true);
+    return;
+   }
+  }
+ }
+ note.textContent='无法播放 '+tracks[next]+'，请检查文件。';
+}
+$('music').onclick=()=>setMusic((musicState+1)%3);
+setMusic(1,true);
 })();
 
 </script>
